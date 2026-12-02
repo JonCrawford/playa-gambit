@@ -1024,20 +1024,38 @@ class Audio {
       this.module._get_audio_buffer_capacity(e)
     );
     this.startSec = 0;
-    this.resume();
-
-    this.boundStartPlayback = this.startPlayback.bind(this);
-    window.addEventListener("keydown", this.boundStartPlayback, true);
-    window.addEventListener("click", this.boundStartPlayback, true);
-    window.addEventListener("touchend", this.boundStartPlayback, true);
+    this.muted = false;
+    const button = document.getElementById("sound");
+    const update = () => {
+      button.textContent = this.started && Audio.ctx.state === "running" && !this.muted
+        ? "Mute sound" : "Play sound";
+    };
+    button.disabled = false;
+    button.onclick = () => {
+      if (this.started && Audio.ctx.state === "running" && !this.muted) {
+        this.muted = true;
+        Audio.ctx.suspend();
+      } else {
+        this.muted = false;
+        this.startPlayback();
+      }
+      update();
+    };
+    Audio.ctx.onstatechange = update;
+    const unlock = event => {
+      if (!button.contains(event.target) && !this.muted &&
+          (!this.started || Audio.ctx.state !== "running")) this.startPlayback();
+    };
+    window.addEventListener("touchend", unlock, true);
+    window.addEventListener("click", unlock, true);
+    window.addEventListener("keydown", unlock, true);
   }
 
   startPlayback() {
-    window.removeEventListener("touchend", this.boundStartPlayback, true);
-    window.removeEventListener("keydown", this.boundStartPlayback, true);
-    window.removeEventListener("click", this.boundStartPlayback, true);
     this.started = true;
+    this.startSec = 0;
     this.resume();
+    if (Audio.ctx.state === "running") Audio.ctx.onstatechange();
   }
 
   get sampleRate() {
@@ -1045,7 +1063,7 @@ class Audio {
   }
 
   pushBuffer() {
-    if (!this.started) {
+    if (!this.started || this.muted || Audio.ctx.state !== "running") {
       return;
     }
     const nowSec = Audio.ctx.currentTime;
@@ -1089,10 +1107,11 @@ class Audio {
     if (!this.started) {
       return;
     }
-    Audio.ctx.resume();
+    if (!this.muted) Audio.ctx.resume().catch(() => Audio.ctx.onstatechange());
   }
 }
 
+if (navigator.audioSession) navigator.audioSession.type = "playback";
 Audio.ctx = new AudioContext();
 
 class Video {

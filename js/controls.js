@@ -1,5 +1,5 @@
 // Keep quick clicks down long enough for the cartridge to sample the joypad.
-for (const button of document.querySelectorAll('.pad button')) {
+for (const button of document.querySelectorAll('.pad button[data-input]')) {
   let started = 0, pointer = null, releaseTimer;
   function press() {
     if (!emulator) return;

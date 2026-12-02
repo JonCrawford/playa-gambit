@@ -1,0 +1,35 @@
+body {display:grid;grid-template-rows:minmax(0,1fr) auto;height:100dvh;background:#100e19}
+#game {position:relative;display:grid;place-items:center;min-height:0}
+#game canvas {display:block;width:100%!important;height:100%!important;max-width:none;object-fit:contain}
+#game::after {display:none}
+#controller {display:none!important}
+.pad {display:flex;align-items:center;justify-content:space-between;gap:8px;box-sizing:border-box;width:min(100%,560px);margin:auto;padding:10px clamp(8px,3vw,24px) max(10px,env(safe-area-inset-bottom));color:#f5deb5}
+.pad button {appearance:none;touch-action:none;cursor:pointer;box-sizing:border-box;color:inherit;background:#30283a;border:1px solid #665569;border-bottom:3px solid #54445c;font:700 15px system-ui;border-radius:8px;min-height:42px}
+.pad button:active,.pad button.held {background:#5e4e63;border-bottom-width:1px}
+.pad button:focus-visible {outline:2px solid #fff0be}
+.directions {display:grid;grid-template-columns:repeat(3,42px);grid-template-rows:repeat(3,38px);gap:1px}
+.directions button {min-height:0;font-size:18px}
+.directions [data-input=Up] {grid-area:1/2}
+.directions [data-input=Left] {grid-area:2/1}
+.directions [data-input=Right] {grid-area:2/3}
+.directions [data-input=Down] {grid-area:3/2}
+.system,.actions {display:flex;gap:6px}
+.system button {font-size:12px;padding:0 9px}
+.actions button {border-radius:50%;width:48px;height:48px;color:#211620;background:#e4ac60;border-color:#af7945;font-size:21px}
+.actions [data-input=B] {background:#75b4b1;border-color:#4e8887}
+@media(max-width:430px){.system{flex-direction:column}.pad{gap:4px}.actions{gap:3px}.actions button{width:42px;height:42px}}
+#game {height:auto;overflow:hidden;grid-template: minmax(0,1fr) / minmax(0,1fr)}
+#game canvas {min-height:0;min-width:0;max-height:100%;margin:0}
+.pad {position:relative;z-index:1}
+
+@media (pointer:coarse), (max-width:600px) {
+  .pad {padding-left:max(8px,env(safe-area-inset-left));padding-right:max(8px,env(safe-area-inset-right))}
+  .directions {grid-template-columns:repeat(3,44px);grid-template-rows:repeat(3,44px)}
+  .pad button {min-width:44px;min-height:44px}
+  .actions button {width:48px;height:48px}
+}
+@media (orientation:landscape) and (max-height:520px) {
+  body {grid-template:1fr / minmax(0,1fr) auto}
+  .pad {width:auto;flex-direction:column;justify-content:center;height:100%;gap:8px}
+  .system {flex-direction:row}
+}
